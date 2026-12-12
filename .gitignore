@@ -1,0 +1,5 @@
+node_modules/
+.env
+logs/
+policy/archive/
+.DS_Store

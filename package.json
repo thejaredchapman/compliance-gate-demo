@@ -1,0 +1,23 @@
+{
+  "name": "compliance-gate-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A compliance gate for synthetic test data: two hooks around every Claude API call, reading their rules from a policy file. Demo company: Larkhaven Mutual (FICTIONAL).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "test": "node --test test/*.test.js",
+    "policy:render": "node src/render-policy.js",
+    "policy:generate": "node --env-file-if-exists=.env scripts/generate-policy.js",
+    "policy:adopt": "node --env-file-if-exists=.env scripts/adopt-policy.js",
+    "landing": "node scripts/build-landing.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0",
+    "marked": "^16.0.0"
+  }
+}

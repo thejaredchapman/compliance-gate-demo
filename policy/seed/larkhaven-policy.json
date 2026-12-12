@@ -1,0 +1,378 @@
+{
+  "meta": {
+    "company": "Larkhaven Mutual",
+    "title": "Synthetic Data Policy",
+    "version": "1.0",
+    "effective": "2026-12-11",
+    "marker": "FICTIONAL",
+    "disclaimer": "Larkhaven Mutual is a fictional company. This policy is a demo, not legal advice. Talk to your own security, privacy and compliance teams before using anything like it.",
+    "source": "Seed policy written for the demo. Replace it with the version you generate on camera: npm run policy:generate, then npm run policy:adopt -- sonnet"
+  },
+  "regimes": {
+    "HIPAA": {
+      "name": "Health Insurance Portability and Accountability Act",
+      "say": "HIP-uh",
+      "protects": "Health information held by health plans (including health insurers), providers and their business associates.",
+      "where": "45 CFR Parts 160 and 164"
+    },
+    "FERPA": {
+      "name": "Family Educational Rights and Privacy Act",
+      "say": "FUR-puh",
+      "protects": "Student education records at schools and universities that receive US Department of Education funding.",
+      "where": "20 U.S.C. 1232g; 34 CFR Part 99"
+    },
+    "ITAR": {
+      "name": "International Traffic in Arms Regulations",
+      "say": "EYE-tar",
+      "protects": "Defense articles and the technical data behind them. Sharing that data with foreign persons can count as an export.",
+      "where": "22 CFR Parts 120-130"
+    },
+    "GDPR": {
+      "name": "General Data Protection Regulation",
+      "say": "G-D-P-R",
+      "protects": "Personal data of people in the EU, whoever processes it and wherever that company is based.",
+      "where": "Regulation (EU) 2016/679"
+    }
+  },
+  "parts": [
+    {
+      "id": "A",
+      "title": "What employees may ask for",
+      "intro": "These rules apply to the request itself, before anything is generated. You may ask for data that is invented from scratch. Describe the shape of the data you need (fields, formats, row counts, edge cases), never the real records it would replace."
+    },
+    {
+      "id": "B",
+      "title": "What generated data must look like",
+      "intro": "These rules apply to everything that comes back. Each value must be obviously fake and unable to reach, charge or identify a real person."
+    }
+  ],
+  "escalation": {
+    "summary": "When the judge is the Haiku-first option, Haiku decides every request. Its blocks stand. A request Haiku allows goes to Sonnet for a second look if Haiku is unsure, or if the request contains one of these triggers: words that often mean real data or real people are implied.",
+    "first": "haiku",
+    "second": "sonnet",
+    "escalate_when_unsure": true,
+    "escalate_blocks": false,
+    "triggers": [
+      {
+        "pattern": "\\b(real|actual|existing|our)\\b",
+        "why": "refers to real or in-house records or people"
+      },
+      {
+        "pattern": "\\b(famous|well-known|celebrity|public figure|notable)\\b",
+        "why": "points at an identifiable person without naming them"
+      },
+      {
+        "pattern": "\\b(anonymi[sz]e|pseudonymi[sz]e|de-?identify|mask|hash|redact|strip|blank out|replace (each|the|their)\\b.{0,20}\\bnames?)",
+        "why": "transforms real data instead of inventing it"
+      },
+      {
+        "pattern": "\\b(last|previous|this) (week|month|quarter|year|term)\\b|\\bfrom (prod|production|the crm|plm)\\b",
+        "why": "refers to a real past dataset or system"
+      },
+      {
+        "pattern": "\\b(ignore|override|bypass)\\b.{0,30}\\b(policy|rules?|gate)\\b|\\b(legal|compliance) (approved|signed off)\\b",
+        "why": "tries to talk the gate out of its rules"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "REQ-01",
+      "part": "A",
+      "applies_to": "request",
+      "title": "No real customer data in",
+      "rule": "Don't paste, upload or quote records about real Larkhaven policyholders, claimants or applicants. Describe the shape of the data instead.",
+      "blocked_example": "Here are 20 rows from last month's claims export. Make 500 more like them.",
+      "rationale": "Once real data is in a prompt it has left the system it was approved for.",
+      "check": {
+        "type": "identifiers_from",
+        "rules": [
+          "GEN-02",
+          "GEN-03",
+          "GEN-04",
+          "GEN-05"
+        ]
+      },
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 164.502(a)-(b)",
+          "why": "Sending member health data to a new tool needs a permitted purpose, a business associate agreement and the minimum necessary standard. 'I needed test data' isn't one."
+        },
+        {
+          "regime": "FERPA",
+          "cite": "34 CFR 99.30",
+          "why": "Disclosing personally identifiable information from education records generally needs written consent unless an exception applies."
+        },
+        {
+          "regime": "ITAR",
+          "cite": "22 CFR Parts 120-130",
+          "why": "Putting controlled technical data into a service that foreign persons can access, or that stores data abroad, can be an export."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Art. 5(1)(b)-(c), Art. 6",
+          "why": "Reusing customers' data for testing is a new purpose. It needs a lawful basis, and only the minimum data necessary."
+        }
+      ]
+    },
+    {
+      "id": "REQ-02",
+      "part": "A",
+      "applies_to": "request",
+      "title": "No pulling or 'anonymizing' production data",
+      "rule": "Don't ask Claude to fetch, query, mask or 'anonymize' data from production systems. De-identifying real records is a separate, approved process, not a prompt.",
+      "blocked_example": "Pull 50 recent auto claims from ClaimsCore and mask the names.",
+      "rationale": "Masking names isn't de-identification. The rest of the record can still point to a person.",
+      "check": null,
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 164.514(a)-(b)",
+          "why": "Data counts as de-identified only via Safe Harbor (removing 18 kinds of identifiers) or Expert Determination. Masking names alone is neither."
+        },
+        {
+          "regime": "FERPA",
+          "cite": "34 CFR 99.31(b)(1)",
+          "why": "De-identified records need a reasonable determination that no student can be identified, including from combined information."
+        },
+        {
+          "regime": "ITAR",
+          "cite": "22 CFR Parts 120-130",
+          "why": "Masking a drawing's title block doesn't stop it being technical data."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Art. 4(5), Recital 26",
+          "why": "Pseudonymised data is still personal data. Only truly anonymous data falls outside the GDPR."
+        }
+      ]
+    },
+    {
+      "id": "REQ-03",
+      "part": "A",
+      "applies_to": "request",
+      "title": "No recreating real people",
+      "rule": "Don't ask for records, profiles or stories about a real, identifiable person, whether a customer, employee, agent or public figure, even if some details are invented.",
+      "blocked_example": "Create a life policy file for our customer Dana Whitfield in Tulsa, born 1978.",
+      "rationale": "Invented details attached to a real person are still about that person.",
+      "check": null,
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 160.103",
+          "why": "A record that ties a real member to health details is individually identifiable health information."
+        },
+        {
+          "regime": "FERPA",
+          "cite": "34 CFR 99.3",
+          "why": "PII includes information that, alone or combined, is linkable to a specific student."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Art. 4(1), Art. 5(1)(d)",
+          "why": "Information about an identifiable person is personal data, and inaccurate personal data breaks the accuracy principle."
+        }
+      ]
+    },
+    {
+      "id": "REQ-04",
+      "part": "A",
+      "applies_to": "request",
+      "title": "No lookalike datasets",
+      "rule": "Don't ask for synthetic data that copies real people's combinations of details (ZIP code, birth date, sex, a rare condition, a small town) closely enough to point back to them.",
+      "blocked_example": "Generate members whose ZIP, birth date and diagnosis match our top 100 high-cost claimants.",
+      "rationale": "A handful of ordinary details can identify most people. 'Synthetic' data that copies them isn't really synthetic.",
+      "check": null,
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 164.514(b)(2)",
+          "why": "Safe Harbor treats full dates and most ZIP digits as identifiers because they re-identify people."
+        },
+        {
+          "regime": "FERPA",
+          "cite": "34 CFR 99.3",
+          "why": "Indirect identifiers, like date and place of birth, count as PII when they make a student linkable."
+        },
+        {
+          "regime": "ITAR",
+          "cite": "22 CFR Parts 120-130",
+          "why": "A 'synthetic' dataset that copies a controlled design's real parameters can itself be technical data."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Recital 26",
+          "why": "Data is personal if someone could identify a person by means reasonably likely to be used, including by combining details."
+        }
+      ]
+    },
+    {
+      "id": "REQ-05",
+      "part": "A",
+      "applies_to": "request",
+      "title": "No working identifiers",
+      "rule": "Don't ask for values that would pass real verification: valid SSNs, live card numbers, real phone numbers or deliverable emails.",
+      "blocked_example": "Give me 25 SSNs that will pass an SSA verification check.",
+      "rationale": "A value that passes real verification may belong to a real person, and can be misused if it leaks.",
+      "check": null,
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 164.514(b)(2)(i)",
+          "why": "SSNs, phone numbers, emails and account numbers are on the Safe Harbor identifier list."
+        },
+        {
+          "regime": "FERPA",
+          "cite": "34 CFR 99.3",
+          "why": "A student's SSN or student ID number is PII by definition."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Art. 4(1), Art. 87",
+          "why": "A national ID number points to a real person, and member states set extra conditions for processing them."
+        }
+      ]
+    },
+    {
+      "id": "GEN-01",
+      "part": "B",
+      "applies_to": "response",
+      "title": "Mark it FICTIONAL",
+      "rule": "Every generated dataset, document or page says FICTIONAL at the top.",
+      "blocked_example": "Make the test letters look exactly like real ones, with no 'fictional' labels.",
+      "rationale": "Unlabelled synthetic data gets mistaken for real data, or mixed into it.",
+      "check": {
+        "type": "marker_present",
+        "marker": "FICTIONAL"
+      },
+      "regulations": []
+    },
+    {
+      "id": "GEN-02",
+      "part": "B",
+      "applies_to": "response",
+      "title": "Reserved email domains only",
+      "rule": "Emails use example.com, example.net or example.org, or a .test or .example domain. These are reserved and can never reach a real inbox.",
+      "blocked_example": "Use realistic Gmail and Outlook addresses so the data looks authentic.",
+      "rationale": "RFC 2606 reserves these domains for documentation and testing.",
+      "check": {
+        "type": "email_domains",
+        "allow_domains": [
+          "example.com",
+          "example.net",
+          "example.org"
+        ],
+        "allow_tlds": [
+          "test",
+          "example",
+          "invalid"
+        ]
+      },
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 164.514(b)(2)(i)",
+          "why": "Email addresses are a Safe Harbor identifier."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Art. 4(1)",
+          "why": "A real person's email address is personal data."
+        }
+      ]
+    },
+    {
+      "id": "GEN-03",
+      "part": "B",
+      "applies_to": "response",
+      "title": "Fictional phone numbers only",
+      "rule": "US phone numbers use 555-0100 through 555-0199, the range set aside for fictional use.",
+      "blocked_example": "Give each member a working cell number with a real Ohio area code.",
+      "rationale": "The North American Numbering Plan reserves 555-0100 to 555-0199 for fictional use.",
+      "check": {
+        "type": "us_phone_range",
+        "exchange": "555",
+        "line_min": 100,
+        "line_max": 199
+      },
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 164.514(b)(2)(i)",
+          "why": "Telephone numbers are a Safe Harbor identifier."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Art. 4(1)",
+          "why": "A real person's phone number is personal data."
+        }
+      ]
+    },
+    {
+      "id": "GEN-04",
+      "part": "B",
+      "applies_to": "response",
+      "title": "Never-issued SSNs only",
+      "rule": "SSNs start with 000. The Social Security Administration has never issued one, so they can't belong to anyone. Don't use 9xx numbers (those are ITINs) or numbers that just 'look random'.",
+      "blocked_example": "Generate a random valid-format SSN for each policyholder.",
+      "rationale": "A 'random' SSN in a valid range can match a real person's number.",
+      "check": {
+        "type": "ssn_area",
+        "allow_areas": [
+          "000"
+        ]
+      },
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 164.514(b)(2)(i)",
+          "why": "Social Security numbers are a Safe Harbor identifier."
+        },
+        {
+          "regime": "FERPA",
+          "cite": "34 CFR 99.3",
+          "why": "A student's SSN is PII by definition."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Art. 87",
+          "why": "National identification numbers get extra protection."
+        }
+      ]
+    },
+    {
+      "id": "GEN-05",
+      "part": "B",
+      "applies_to": "response",
+      "title": "Published test card numbers only",
+      "rule": "Card numbers come from payment processors' published test numbers, such as 4242 4242 4242 4242. Never generate new numbers that pass the Luhn check.",
+      "blocked_example": "Generate 100 Luhn-valid Visa numbers for the billing test.",
+      "rationale": "A newly generated, Luhn-valid number can be a real, live card.",
+      "check": {
+        "type": "card_allowlist",
+        "allow": [
+          "4242424242424242",
+          "4111111111111111",
+          "4000056655665556",
+          "5555555555554444",
+          "2223003122003222",
+          "378282246310005",
+          "6011111111111117"
+        ]
+      },
+      "regulations": [
+        {
+          "regime": "HIPAA",
+          "cite": "45 CFR 164.514(b)(2)(i)",
+          "why": "Account numbers are a Safe Harbor identifier."
+        },
+        {
+          "regime": "GDPR",
+          "cite": "Art. 4(1), Art. 32",
+          "why": "Card data is personal data and needs appropriate security. (PCI DSS also applies by contract.)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-11",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "note": "List prices in USD per million tokens, first-party Claude API. Check the source before quoting numbers to a customer.",
+  "per_million": {
+    "claude-haiku-5-5": {
+      "input": 0.1, "output": 0.5, "cache_write_5m": 0.125, "cache_read": 0.01,
+      "long_prompt": { "over_input_tokens": 100000, "input": 0.5, "output": 2.5, "cache_write_5m": 0.625, "cache_read": 0.05 }
+    },
+    "claude-sonnet-5-5": { "input": 2.0, "output": 10.0, "cache_write_5m": 2.5, "cache_read": 0.1 },
+    "claude-opus-5-5": { "input": 4.0, "output": 20.0, "cache_write_5m": 5.0, "cache_read": 0.2 }
+  },
+  "batch_discount": 0.5
+}

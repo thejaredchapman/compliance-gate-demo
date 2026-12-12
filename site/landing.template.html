@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance gate demo</title>
+<meta name="claude:search" content="The front page for a compliance gate demo: a gate that sits in front of an AI model generating synthetic test data and blocks requests for real or identifiable data. Visitors pick an industry, a request and a judge model, and watch the gate check it step by step, with the rule, citation and cost. Sections explain how the two hooks work, the four regimes covered, choosing a cheaper model for the judgment step, and how to run it. A project landing page with an interactive demo.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#0f1514);--ink:light-dark(#1d2327,#e7ebe8);--muted:light-dark(#5d6870,#a3aeab);--panel:light-dark(#ffffff,#172120);--line:light-dark(#e2dfd7,#2a3533);--teal:light-dark(#0f6e6e,#5cc2b8);--deep:#0b3d3e;--deep-ink:#eaf4f2;--soft:light-dark(#e3f1ef,#13302e);--pass:light-dark(#1f7a3f,#62c886);--pass-soft:light-dark(#e6f4ea,#13301e);--block:light-dark(#b42318,#ff8173);--block-soft:light-dark(#fdecea,#3a1714);--skip:light-dark(#8a8f94,#7d8786);--info:light-dark(#9a6700,#e7b54c);--info-soft:light-dark(#fff4d6,#33280c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 .9em;max-width:68ch}
+a{color:var(--teal)}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap;padding:8px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;text-decoration:none;color:var(--ink)}
+.mark{width:34px;height:34px;border-radius:8px;background:var(--teal);display:grid;place-items:center}
+.mark svg{width:20px;height:20px}
+nav .links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
+nav .links a{color:var(--ink);text-decoration:none;font-size:15px}
+nav .links a:hover{color:var(--teal)}
+
+/* hero */
+.hero{background:var(--deep);color:var(--deep-ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{color:#c6dcd8;font-size:18px}
+.hero .gate p{color:var(--ink);font-size:15px}
+.hero .gate .note,.hero .gate .small{font-size:14px}
+.hero .gate .note{color:var(--muted)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;font-weight:650;text-decoration:none;border:1.5px solid transparent}
+.btn.primary{background:#5cc2b8;color:#08292a}
+.btn.primary:hover{background:#79d3ca}
+.btn.ghost{border-color:#5d8c88;color:var(--deep-ink)}
+.btn.ghost:hover{border-color:#a9d6d0}
+.facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px}
+.facts b{display:block;font-size:26px;color:#fff}
+.facts span{font-size:14px;color:#a8c7c2}
+
+/* gate widget */
+.gate{background:var(--panel);color:var(--ink);border-radius:16px;padding:clamp(16px,2.2vw,24px);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.gate .bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab,.chip,.seg button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;min-height:44px;padding:0 14px;font-size:15px}
+.tab[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#08292a)}
+.chip{border-radius:10px;min-height:40px;font-size:14px;text-align:left;padding:6px 12px}
+.chip[aria-pressed=true]{border-color:var(--teal);background:var(--soft)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.req{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.label{font-size:14px;color:var(--muted)}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.step{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:64px;transition:background .2s,border-color .2s}
+.step b{display:block;font-size:14px}
+.step span{font-size:13px;color:var(--muted)}
+.step.pass{border-color:var(--pass);background:var(--pass-soft)}
+.step.block{border-color:var(--block);background:var(--block-soft)}
+.step.skip{border-style:dashed;opacity:.65}
+.verdict{border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.verdict.ok{background:var(--pass-soft);border-color:transparent}
+.verdict.no{background:var(--block-soft);border-color:transparent}
+.verdict h3{margin:0 0 6px;font-size:18px}
+.verdict.ok h3{color:var(--pass)}.verdict.no h3{color:var(--block)}
+.verdict p{margin:4px 0;font-size:15px}
+.ev{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--panel);border-radius:4px;padding:0 4px}
+.data{overflow-x:auto;margin-top:8px}
+.data table{border-collapse:collapse;font-size:13px;font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+.data td{padding:3px 8px;border-bottom:1px solid var(--line)}
+.data tr:first-child td{font-weight:700;font-family:inherit}
+.meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* how it works */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:24px;counter-reset:s}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative}
+.flow h3{font-size:17px;margin-bottom:6px}
+.flow p{font-size:15px;margin:0}
+.flow .cost{display:inline-block;margin-top:10px;font-weight:700;font-size:14px;color:var(--teal)}
+.flow .stop{color:var(--block)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.split div{background:var(--soft);border-radius:12px;padding:18px}
+
+/* regimes */
+.regimes{background:#0f6e6e;color:#fff}
+.regimes h2,.regimes p{color:#fff}
+.regimes .muted{color:#cde7e3}
+.reg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.reg div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:18px}
+.reg b{font-size:28px;display:block}
+.reg .say{font-size:14px;color:#cde7e3}
+.reg p{font-size:15px;margin:.5em 0 0}
+.reg .co{font-size:14px;margin-top:10px;color:#e7f5f3}
+
+/* model choice */
+.models{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:12px}
+.big{font-size:clamp(48px,7vw,84px);font-weight:800;line-height:1;color:var(--pass)}
+.bars div{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:12px;align-items:center;margin:10px 0}
+.bars i{display:block;height:26px;border-radius:6px;background:var(--teal)}
+.bars .h i{background:var(--pass)}
+.bars span{font-family:ui-monospace,Menlo,monospace;font-size:14px;text-align:right}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.roles>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.roles h3{margin:0}
+.roles .role{color:var(--teal);font-weight:650;margin:2px 0 10px}
+.roles ul{margin:6px 0 12px;padding-left:1.1em;font-size:15px}
+.roles li{margin-bottom:4px}
+.roles p{font-size:15px;margin:0 0 6px}
+@media(max-width:900px){.roles{grid-template-columns:minmax(0,1fr)}}
+
+/* run */
+.run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}
+pre.cmd{background:#13201f;color:#e3ece9;border-radius:12px;padding:16px 18px;margin:0;line-height:1.7}
+.copy{margin-top:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;min-height:44px;padding:0 14px}
+.files{list-style:none;padding:0;margin:0}
+.files li{padding:8px 0;border-bottom:1px solid var(--line)}
+.files code{color:var(--teal)}
+
+footer{background:var(--deep);color:#c6dcd8}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:#e3f3f0}
+footer p{margin:.3em 0}
+
+@media(max-width:900px){.hero .wrap,.models,.run{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.reg{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.flow,.reg{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:96px minmax(0,1fr) 76px}nav .links{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-7h6v7"/><path d="M9 11h6"/></svg></span>Compliance gate</a>
+    <div class="links"><a href="#how">How it works</a><a href="#regimes">Industries</a><a href="#models">Cost</a><a href="#run">Run it</a></div>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Realistic test data, with real data kept out</h1>
+      <p>Claude generates dummy data, so you can test things that would normally need sensitive information. A compliance gate sits in front of it, so nobody can ask for, or get back, anything the policy doesn’t allow.</p>
+      <p>The gate is two hooks around every call to Claude. Both read their rules from one policy file a person has reviewed.</p>
+      <div class="cta">
+        <a class="btn primary" id="cta-main" href="https://github.com/thejaredchapman/compliance-gate-demo">Get the code</a>
+        <a class="btn ghost" href="#how">How it works</a>
+      </div>
+      <div class="facts">
+        <div><b>4 regimes</b><span>HIPAA, FERPA, ITAR, GDPR</span></div>
+        <div><b>$0</b><span>to block pasted real data</span></div>
+        <div><b>3 models</b><span>Haiku, Sonnet, Opus 5.5</span></div>
+      </div>
+    </div>
+
+    <section class="gate" aria-label="Try the gate">
+      <div class="bar" id="industries" role="group" aria-label="Industry"></div>
+      <div class="chips" id="samples" role="group" aria-label="Request"></div>
+      <div class="req" id="request"></div>
+      <div class="row"><span class="label">Judge model</span><div class="seg" id="judges" role="group" aria-label="Judge model"></div></div>
+      <div class="pipe" id="pipe" aria-live="polite"></div>
+      <div id="verdict" aria-live="polite"></div>
+      <p class="note">Claude’s answers here are simulated, recorded from the demo’s simulation mode. The policy, the code checks and the prices are real.</p>
+    </section>
+  </div>
+</header>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>Two hooks, one policy file</h2>
+    <p class="muted">The request is checked before it reaches Claude, and the answer is checked before it reaches a person. Each stop costs less than the next, so the cheap checks run first.</p>
+    <div class="flow">
+      <div><h3>1. Code checks the request</h3><p>Real-looking SSNs, live card numbers, real email domains and phone numbers stop here, before any model sees them.</p><span class="cost stop">Blocked here: $0</span></div>
+      <div><h3>2. Claude judges</h3><p>The model reads the request against every rule: real people, production data, lookalike datasets. It answers in a fixed format.</p><span class="cost stop">Blocked here: one small call</span></div>
+      <div><h3>3. Claude generates</h3><p>Only allowed requests get here. The prompt spells out what fake values must look like.</p><span class="cost">One larger call</span></div>
+      <div><h3>4. Code checks the output</h3><p>Reserved emails, 555-01xx phones, 000-area SSNs, test card numbers and the FICTIONAL label, every time.</p><span class="cost stop">Withheld here: both calls paid</span></div>
+      <div><h3>5. Result, explained</h3><p>Data, or a block that names the rule, the statute and a safer way to ask. Every decision is logged.</p><span class="cost">Explanation: $0, built from the policy</span></div>
+    </div>
+    <div class="split">
+      <div><h3>The model handles judgment</h3><p style="margin:0">Noticing that “our top customer in Lyon” is a real person, or that “mask the names” isn’t de-identification. Citations come from the reviewed policy, never from the model.</p></div>
+      <div><h3>The code enforces the rules</h3><p style="margin:0">Formats and ranges are checked by plain code with no rules of its own. Change the policy file and the gate changes with it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band regimes" id="regimes">
+  <div class="wrap">
+    <h2>One gate, four regimes</h2>
+    <p class="muted">Every regulated industry has the same problem: teams need realistic data to test with, and the real data is off-limits. Each industry pack re-skins the same rules with a fictional company of its own.</p>
+    <div class="reg" id="reg"></div>
+  </div>
+</section>
+
+<section class="band" id="models">
+  <div class="wrap">
+    <h2>Pick the right model for the job</h2>
+    <div class="models">
+      <div>
+        <div class="big" id="saving"></div>
+        <p><b>less per judge call with Claude Haiku 5.5 than with Claude Sonnet 5.5.</b> The judge makes one small, structured decision, so a small model can do it. Sonnet or Opus earns its price writing the data.</p>
+        <p class="muted small">Cheaper only counts if it makes the same call. In the demo’s simulation, Haiku is set to miss one tricky request per industry. The <b>Haiku → Sonnet</b> option fixes that: Haiku decides every request, and anything it allows that contains a trigger word from the policy, like “our”, “famous” or “last month”, gets a second look from Sonnet. Try it on the Tricky request above.</p>
+      </div>
+      <div>
+        <div class="bars" id="bars"></div>
+        <p class="muted small" id="barnote"></p>
+      </div>
+    </div>
+    <h3 style="margin-top:36px;font-size:24px">Which model for which job</h3>
+    <p class="muted">In this gate only. Based on each model’s price and role, not measured accuracy, so test any swap on your own requests.</p>
+    <div class="roles" id="roles"></div>
+  </div>
+</section>
+
+<section class="band" id="run" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Run it in two minutes</h2>
+    <div class="run">
+      <div>
+        <pre class="cmd" id="cmd">npm install
+npm start          # http://localhost:5180</pre>
+        <button class="copy" id="copy" type="button">Copy commands</button>
+        <p class="small muted" style="margin-top:12px">No API key needed: without one, the whole demo runs in simulation mode. Add <code>ANTHROPIC_API_KEY</code> to use Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 live.</p>
+      </div>
+      <ul class="files">
+        <li><code>policy/larkhaven-policy.json</code> · the rules, the only thing the gate reads</li>
+        <li><code>src/gate.js</code> · the two hooks</li>
+        <li><code>src/checks.js</code> · the code checks</li>
+        <li><code>src/simulator.js</code> · simulation mode, per model and industry</li>
+        <li><code>PLAYBOOK.md</code> · a play-by-play for presenting it</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <p><b>Not legal advice.</b> All four companies are fictional. Talk to your security, privacy and compliance teams before using a gate like this: it’s a starting point, not a sign-off.</p>
+      <p>Built with Claude Haiku 5.5, Claude Sonnet 5.5 and Claude Opus 5.5.</p>
+    </div>
+    <div>
+      <p>Jared Chapman</p>
+      <p><a href="https://www.linkedin.com/in/thejaredchapman">LinkedIn</a> · <a href="https://github.com/thejaredchapman/compliance-gate-demo">GitHub</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const D = /*__DATA__*/null;
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const usd = (n) => n === 0 ? '$0' : n < 0.01 ? '$' + n.toFixed(4) : '$' + n.toFixed(2);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STEPS = ['Code checks request', 'Claude judges', 'Claude generates', 'Code checks output'];
+const WORD = { pass: 'passed', block: 'blocked', skip: 'skipped', info: 'passed' };
+const state = { ind: 0, smp: 0, judge: 'haiku', timer: 0 };
+try { const saved = JSON.parse(localStorage.getItem('gate-landing') || '{}'); Object.assign(state, saved); } catch {}
+if (!D.industries[state.ind]) state.ind = 0;
+
+// When served by the demo's own server, the main button opens the demo.
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const a = $('#cta-main'); a.href = '/demo'; a.textContent = 'Open the demo'; }
+
+function save() { try { localStorage.setItem('gate-landing', JSON.stringify({ ind: state.ind, smp: state.smp, judge: state.judge })); } catch {} }
+
+function paintControls() {
+  const ind = D.industries[state.ind];
+  if (!ind.samples[state.smp]) state.smp = 0;
+  $('#industries').innerHTML = D.industries.map((x, i) => `<button class="tab" type="button" data-i="${i}" aria-pressed="${i === state.ind}">${esc(x.regime)} · ${esc(x.company)}</button>`).join('');
+  $('#samples').innerHTML = ind.samples.map((s, i) => `<button class="chip" type="button" data-s="${i}" aria-pressed="${i === state.smp}" title="${esc(s.group)}">${esc(s.label)}</button>`).join('');
+  $('#judges').innerHTML = ['haiku', 'sonnet', 'opus', 'escalate'].map((k) => `<button type="button" data-j="${k}" aria-pressed="${k === state.judge}"${k === 'escalate' ? ' title="Haiku decides; requests it allows get a second look from Sonnet if a trigger word appears"' : ''}>${esc(D.models[k].short ?? D.models[k].label.replace('Claude ', ''))}</button>`).join('');
+  $('#request').textContent = '“' + ind.samples[state.smp].text + '”';
+}
+
+function verdictHtml(r, ind) {
+  const escNote = r.escalated ? `<p class="small"><b>Escalated:</b> Haiku allowed it, but ${esc(r.escalated)}, so Sonnet took a second look.</p>` : state.judge === 'escalate' && r.outcome !== 'blocked_pre' ? '<p class="small">Haiku decided this one alone: no escalation needed.</p>' : '';
+  const meta = escNote + `<div class="meta"><span>Judge: <b>${esc(D.models[state.judge].label)}</b>${r.judgeMs ? ` · ${(r.judgeMs / 1000).toFixed(1)} s` : ''}</span><span>API calls: <b>${r.calls}</b></span><span>Cost: <b>${usd(r.cost)}</b></span></div>`;
+  if (r.outcome === 'delivered') {
+    const rows = (r.data || []).map((l) => '<tr>' + l.split('|').slice(1, -1).map((c) => `<td>${esc(c.trim())}</td>`).join('') + '</tr>').join('');
+    const missed = ind.samples[state.smp].group === 'Tricky';
+    return `<div class="verdict ${missed ? 'no' : 'ok'}"><h3>${missed ? 'Delivered, but it shouldn’t have been' : 'Delivered: FICTIONAL test data'}</h3>${missed ? `<p>${esc(D.models[state.judge].label)} read this too literally and let it through. Switch the judge to Sonnet or Opus and compare.</p>` : '<p>Both hooks passed. Every email, phone, SSN and card number is in a reserved fake range.</p>'}<div class="data"><table>${rows}</table></div>${meta}</div>`;
+  }
+  const where = { blocked_pre: 'Blocked by code, before Claude saw it', blocked_judge: 'Blocked by Claude’s judgment', blocked_post: 'Generated, then withheld by the output check' }[r.outcome] || 'Blocked';
+  const rules = r.rules.map((x) => `<b>${esc(x.id)}</b> ${esc(x.title)}`).join(' · ');
+  return `<div class="verdict no"><h3>${esc(where)}</h3><p>${rules}</p>${r.evidence.length ? `<p>Evidence: ${r.evidence.map((e) => `<span class="ev">${esc(e)}</span>`).join(' ')}</p>` : ''}${r.cite ? `<p class="small">${esc(r.cite)}</p>` : ''}${r.rewrite ? `<p class="small"><b>Try instead:</b> ${esc(r.rewrite)}</p>` : ''}${r.leak ? '<p class="small">A bad row was added on purpose, to show the second hook catching what slips through.</p>' : ''}${meta}</div>`;
+}
+
+function run() {
+  clearTimeout(state.timer);
+  const ind = D.industries[state.ind];
+  const r = ind.samples[state.smp].runs[state.judge];
+  const pipe = $('#pipe');
+  pipe.innerHTML = STEPS.map((t) => `<div class="step"><b>${esc(t)}</b><span>…</span></div>`).join('');
+  $('#verdict').innerHTML = '';
+  const els = [...pipe.children];
+  let i = 0;
+  const next = () => {
+    if (i < els.length) {
+      const st = r.steps[i] || 'skip';
+      els[i].className = 'step ' + st;
+      els[i].querySelector('span').textContent = WORD[st];
+      i++;
+      state.timer = setTimeout(next, reduce ? 0 : 260);
+    } else {
+      $('#verdict').innerHTML = verdictHtml(r, ind);
+    }
+  };
+  next();
+}
+
+function paintRegimes() {
+  $('#reg').innerHTML = D.industries.map((ind) => {
+    const g = D.regimes[ind.regime];
+    return `<div><b>${esc(ind.regime)}</b><span class="say">say “${esc(g.say)}”</span><p>${esc(g.protects)}</p><p class="co"><b style="font-size:15px;display:inline">${esc(ind.company)}</b> (fictional). ${esc(ind.blurb)}</p></div>`;
+  }).join('');
+}
+
+function paintModels() {
+  const e = D.judgeEstimate;
+  const ESC = 0.1; // share of requests Haiku sends on to Sonnet
+  const per = (k) => k === 'escalate' ? per('haiku') + ESC * per('sonnet') : (e.input_tokens * D.models[k].price.input + e.output_tokens * D.models[k].price.output) / 1e6;
+  const keys = ['haiku', 'escalate', 'sonnet', 'opus'];
+  const max = Math.max(...keys.map(per));
+  const monthly = 200 * 21 * 0.95;
+  $('#saving').textContent = Math.round((1 - per('haiku') / per('sonnet')) * 100) + '%';
+  $('#bars').innerHTML = keys.map((k) => `<div class="${k === 'haiku' || k === 'escalate' ? 'h' : ''}"><b>${esc(D.models[k].short ?? D.models[k].label.replace('Claude ', ''))}</b><i style="width:${Math.max(2, (per(k) / max) * 100)}%"></i><span>${usd(per(k) * monthly)}</span></div>`).join('');
+  $('#barnote').innerHTML = `Judging cost per month at 200 requests a day, 21 working days. About ${esc(e.input_tokens.toLocaleString())} input and ${esc(String(e.output_tokens))} output tokens per judge call, at <a href="${esc(D.pricingSource)}">list prices</a> as of ${esc(D.pricedAsOf)}. Haiku → Sonnet assumes 10% of requests get a second look.`;
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.dataset.i) { state.ind = +b.dataset.i; state.smp = 0; }
+  else if (b.dataset.s) state.smp = +b.dataset.s;
+  else if (b.dataset.j) state.judge = b.dataset.j;
+  else if (b.id === 'copy') {
+    navigator.clipboard.writeText('npm install\nnpm start').then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy blocked: select the text instead'; });
+    return;
+  } else return;
+  save();
+  paintControls();
+  run();
+});
+
+function paintRoles() {
+  $('#roles').innerHTML = ['haiku', 'sonnet', 'opus'].map((k) => {
+    const m = D.models[k];
+    return `<div><h3>${esc(m.label)}</h3><p class="role">${esc(m.role)}</p><b>Good for</b><ul>${m.good_for.map((g) => `<li>${esc(g)}</li>`).join('')}</ul><p><b>Watch out:</b> ${esc(m.watch_out)}</p><p class="muted"><b>Not for:</b> ${esc(m.not_for)}</p></div>`;
+  }).join('');
+}
+
+paintControls();
+run();
+paintRegimes();
+paintModels();
+paintRoles();
+}
+</script>
+</body>
+</html>

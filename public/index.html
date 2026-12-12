@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compliance Gate Demo (FICTIONAL companies)</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" title="Back to the front page" style="text-decoration:none;color:inherit">
+      <span class="brand-mark" id="brand-mark" aria-hidden="true">LM</span>
+      <div>
+        <div class="brand-name"><span id="brand-company">Larkhaven Mutual</span> <span class="fictional-tag">FICTIONAL</span></div>
+        <div class="brand-sub">Compliance gate for synthetic test data</div>
+      </div>
+    </a>
+    <div class="topbar-controls">
+      <label class="control">Industry
+        <select id="industry" title="Re-skin the demo for a different regulated industry"></select>
+      </label>
+      <label class="control">Regulation lens
+        <select id="lens" title="Show citations for one regime">
+          <option value="ALL">All four</option>
+          <option value="HIPAA">HIPAA</option>
+          <option value="FERPA">FERPA</option>
+          <option value="ITAR">ITAR</option>
+          <option value="GDPR">GDPR</option>
+        </select>
+      </label>
+      <label class="switch" title="Show the script for each step">
+        <input type="checkbox" id="presenter"> <span>Presenter script</span>
+      </label>
+      <span id="mode-badge" class="badge"></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="steps" id="nav" aria-label="Demo steps"></nav>
+    <main id="main">
+      <aside id="script" class="script" hidden></aside>
+      <div id="view"></div>
+    </main>
+  </div>
+
+  <footer class="foot">
+    Larkhaven Mutual is fictional. This is a demo, not legal advice. Talk to your security, privacy and compliance teams before using a gate like this.
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
