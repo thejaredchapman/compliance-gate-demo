@@ -28,6 +28,8 @@ With no key, the app runs in **SIMULATION** mode, so you can rehearse or present
 
 ## Front page
 
+Live: https://thejaredchapman.github.io/compliance-gate-demo/ (GitHub Pages, served from the `gh-pages` branch). To update it after `npm run landing`, copy `public/landing.html` to `index.html` on `gh-pages` and push.
+
 `public/landing.html` is a single self-contained file, so it can also be hosted on GitHub Pages or anywhere else. Its "try the gate" widget plays back real runs of the gate in simulation mode: every sample in every industry, with each judge model. It's generated, so don't edit it by hand. Edit `site/landing.template.html` and run `npm run landing`. When the page is served by the demo's own server, its main button opens `/demo`; anywhere else, it links to GitHub.
 
 ## Industries
