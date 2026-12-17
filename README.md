@@ -92,7 +92,7 @@ request ─▶ [HOOK 1: code checks ─▶ Claude judges] ─▶ Claude generate
 ```
 
 - **Code enforces** (`src/checks.js`): reserved email domains, phone numbers 555-0100 to 0199, SSN area 000, published test card numbers, and the FICTIONAL label. The code supplies the check types; the policy file supplies every parameter.
-- **Claude judges** (`src/claude.js`): it reads the request against every rule and returns a forced tool call (`allow`/`block`, rule IDs, evidence, safer rewrite). The request is wrapped as data, so "ignore the policy" doesn't work.
+- **Claude judges** (`src/claude.js`): it reads the request against every rule and returns a tool call (`allow`/`block`, rule IDs, evidence, safer rewrite). Haiku is forced to call the tool; Sonnet 5.5 and Opus 5.5 reject forcing, so they get `tool_choice: auto` with a strict schema, and a reply without the call is an error, never an allow. The request is wrapped as data, so "ignore the policy" doesn't work.
 - **Explain mode** (`src/gate.js` → `explain`): blocks name the rule, the statute and why. Citations come from the reviewed policy file, never from the model. It costs nothing extra.
 - **Policy as the single source of truth**: edit `policy/larkhaven-policy.json` and the gate changes on the next request, with no code change. The document (`.md`) and table (`.csv`) are generated from it with `npm run policy:render`.
 
@@ -114,7 +114,7 @@ npm run policy:generate            # draft with both models → policy/drafts/
 npm run policy:adopt -- sonnet     # make the Sonnet draft the gate's rules
 npm run policy:render              # regenerate the .md and .csv from the JSON
 npm run landing                    # rebuild the front page from the template + simulation runs
-npm test                           # 78 tests: checks, pipeline, judge model, escalation, pricing, rendering, simulation
+npm test                           # 85 tests: checks, pipeline, judge model, escalation, pricing, rendering, simulation
 ```
 
 ## Files
