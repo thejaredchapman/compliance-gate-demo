@@ -32,6 +32,10 @@ Blocks are recorded in `.claude/logs/blocked.jsonl`, which the hook keeps out of
 
 A hook is a guardrail, not a vault. Blocked prompts can still show up in local session transcripts, and patterns only catch what they match. Don't paste real data to test it.
 
+## Rolling it out company-wide
+
+Anyone can delete a project hook. To enforce the rules on every project, install it as an [organization-managed hook](managed/README.md).
+
 ## Test
 
 ```bash
