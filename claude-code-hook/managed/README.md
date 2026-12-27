@@ -35,6 +35,7 @@ Run `/status` in Claude Code. **Setting sources** should show `Enterprise manage
 
 ## Caveats
 
+- **Server-managed settings win by default.** If your organization pushes any setting from the claude.ai admin console, Claude Code ignores this file-based `managed-settings.json`, hook included. Deliver the hook from the console instead, or see `managedSourcesBehavior` in the [managed settings docs](https://code.claude.com/docs/en/managed-settings).
 - `python3` must be on every machine.
 - If `python3` is missing, a rule is malformed or `rules.md` can't be read, Claude Code treats it as an error and **lets the prompt through**.
 - If `python3` runs but the script isn't at the path in the settings, it exits with code 2, which **blocks every prompt**. Put the script on a machine before the settings that point to it.
