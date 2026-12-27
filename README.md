@@ -134,4 +134,5 @@ src/server.js                  HTTP server + JSON API
 public/                        the UI (no build step)
 logs/gate-log.jsonl            audit trail (gitignored)
 PLAYBOOK.md                    the play-by-play for recording or presenting
+claude-code-hook/              standalone Claude Code hook that blocks risky prompts (copy into your project)
 ```
